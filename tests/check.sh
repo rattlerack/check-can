@@ -65,8 +65,48 @@ test_a_library_is_prepared_as_for_the_registry() {
   repository . lib; plan
   same "$(planned how)" prepare
   same "$(planned toolchain):$(planned base)" 0.3.58:
-  same "$(planned archive)" "$HOME/.cache/rattlerack/cas/sha256/$(printf 'a%.0s' {1..64})"
-  same "$(stat -c %a "$HOME/.cache/rattlerack" "$HOME/.cache/rattlerack/cas/sha256" | paste -sd' ')" '700 700'
+  same "$(planned archive)" "$HOME/.cache/check-can/$(printf 'a%.0s' {1..64})"
+}
+
+# In place of rack, one whose cache is the folder $1: it says whether its archive was there, and writes it when it was not.
+rack_with_its_cache_in() {
+  cat >"$scratch/bin/rack" <<R
+#!/bin/sh
+place=$HOME/.cache/$1/cas/sha256/$(printf 'a%.0s' {1..64})
+if [ -e "\$place" ]; then echo "had \$(cat "\$place")" >>$scratch/calls; else
+  echo downloaded >>$scratch/calls; mkdir -p "\$(dirname "\$place")"; echo new >"\$place"
+fi
+echo '{"type":"result","ok":true,"result":{}}'
+R
+  chmod +x "$scratch/bin/rack"
+}
+
+test_the_archive_is_kept_wherever_rack_has_its_cache() {
+  local cache
+  for cache in rack rattlerack; do
+    repository . lib; plan; rack_with_its_cache_in $cache
+    step fetch >/dev/null
+    same "$(cat "$scratch/calls"):$(planned new):$(cat "$(planned archive)")" downloaded:true:new
+  done
+}
+
+test_a_kept_archive_reaches_rack_wherever_it_has_its_cache() {
+  local cache
+  for cache in rack rattlerack; do
+    repository . lib; plan; rack_with_its_cache_in $cache
+    mkdir -p "$HOME/.cache/check-can"; echo kept >"$(planned archive)"
+    step fetch >/dev/null
+    same "$(cat "$scratch/calls"):$(planned new)" 'had kept:'
+    same "$(stat -c %a "$HOME/.cache/$cache" "$HOME/.cache/$cache/cas" "$HOME/.cache/$cache/cas/sha256" | paste -sd' ')" '700 700 700'
+  done
+}
+
+test_an_archive_that_is_not_found_does_not_cost_the_check() {
+  local said
+  repository . lib; plan; rack_with_its_cache_in elsewhere
+  said=$(step fetch)
+  has "$said" '::warning title=The toolchain is not kept::'
+  same "$(planned new)" ''
 }
 
 test_a_library_not_for_the_registry_is_verified() {

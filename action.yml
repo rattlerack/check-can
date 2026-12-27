@@ -34,12 +34,12 @@ runs:
     # Only the toolchain's archive is kept. rack holds it against the digest in the registry's signed catalog
     # each time it installs from it, so a cache that somebody changed costs a download and nothing else.
     - name: Take the toolchain's archive from an earlier run
-      id: kept
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.plan.outputs.archive }}
         key: rattle-toolchain-${{ steps.plan.outputs.digest }}
     - name: Install the toolchain
+      id: toolchain
       shell: bash
       run: '"$GITHUB_ACTION_PATH/check.sh" fetch'
       env:
@@ -47,7 +47,7 @@ runs:
     # Before any code of the project runs, and only from the default branch.
     - name: Keep the toolchain's archive
       if: >-
-        steps.kept.outputs.cache-hit != 'true' && github.event_name == 'push' &&
+        steps.toolchain.outputs.new == 'true' && github.event_name == 'push' &&
         github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:

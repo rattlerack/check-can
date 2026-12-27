@@ -1,6 +1,6 @@
 # check-can
 
-A GitHub action that checks a project in [Rattle](https://rattlerack.com) on each push and in each pull request. It installs
+A GitHub action that checks a project in [Rattle](https://rattlerack.com) on each push to its default branch and in each pull request. It installs
 rack and the toolchain that the project's `rack.lock` names, checks every proof and runs the tests. What fails is shown at its line.
 
 ## Use it
@@ -10,6 +10,7 @@ Run `rack lock` in the project and commit `rack.lock`. Then add `.github/workflo
 ```yaml
 on:
   push:
+    branches: [main]
   pull_request:
   schedule:
     - cron: '23 5 * * 1'
@@ -21,8 +22,10 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
-      - uses: rattlerack/check-can@v0.2.33
+      - uses: rattlerack/check-can@v0.3.59
 ```
+
+For `main`, put the name of the repository's default branch. Any other branch is checked once it has a pull request.
 
 `runs-on: ubuntu-24.04` is the one machine that is supported, in a public repository and in no container: GitHub's machines for private
 repositories have less memory than a build needs. A release never changes, so its tag always means the same action.
@@ -67,5 +70,6 @@ Do not use `pull_request_target` in place of `pull_request`: it runs with your r
 
 ## Licence
 
-Apache-2.0: see [LICENSE](LICENSE). Rattle is experimental research software. This action is independent of Rattle's authors, and not an
-Anthropic product.
+Apache-2.0: see [LICENSE](LICENSE). Rattle is experimental research software.
+
+RattleRack is independent, community-operated tooling, not affiliated with or endorsed by Rattle's authors. It is not an Anthropic product.

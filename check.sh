@@ -68,12 +68,8 @@ plan() {
 
   base=$(base_toolchain "$top")
 
-  # rack takes its state folders only when they are the user's alone.
-  local cache=${XDG_CACHE_HOME:-$HOME/.cache}/rattlerack
-  mkdir -p "$(dirname "$cache")"
-  (umask 077 && mkdir -p "$cache/cas/sha256")
   printf '%s\n' "folder=$folder" "top=$top" "how=$how" "digest=$digest" "toolchain=$toolchain" "base=$base" \
-    "archive=$cache/cas/sha256/$digest" >>"$GITHUB_OUTPUT"
+    "archive=${XDG_CACHE_HOME:-$HOME/.cache}/check-can/$digest" >>"$GITHUB_OUTPUT"
 }
 
 planned() { jq -er --arg name "$1" '.[$name] | strings' <<<"$PLAN"; }
@@ -102,6 +98,41 @@ run_rack() {
   exit "$status"
 }
 
+# Where rack keeps the archive that is kept at `$1`. The newest rack is installed, whichever that is, and its cache is `rack` or, before
+# that, `rattlerack`; no rack says which. So the archive is kept between runs at a place of the action's own, which stays the same.
+racks_places() {
+  local cache digest
+  digest=$(basename "$1")
+  cache=$(dirname "$(dirname "$1")")
+  printf '%s\n' "$cache/rack/cas/sha256/$digest" "$cache/rattlerack/cas/sha256/$digest"
+}
+
+# Installs the toolchain, from the archive that an earlier run kept if there is one. An archive that rack had to download is put where it
+# is kept, and `new=true` says so.
+fetch() {
+  local archive place places
+  archive=$(planned archive)
+  mapfile -t places < <(racks_places "$archive")
+  if [ -f "$archive" ]; then
+    for place in "${places[@]}"; do
+      # rack takes its folders only when they are the user's alone.
+      (umask 077 && mkdir -p "$(dirname "$place")")
+      [ -e "$place" ] || ln "$archive" "$place"
+    done
+    run_rack "$(planned top)" fetch
+    return
+  fi
+  run_rack "$(planned top)" fetch
+  for place in "${places[@]}"; do
+    [ -f "$place" ] || continue
+    mkdir -p "$(dirname "$archive")"
+    ln "$place" "$archive"
+    echo new=true >>"$GITHUB_OUTPUT"
+    return
+  done
+  echo "::warning title=The toolchain is not kept::rack keeps the toolchain's archive where this action does not look, so each run downloads it. A newer release of the action may know the place"
+}
+
 summarize() {
   local rack
   rack=$(rack --version)
@@ -126,7 +157,7 @@ check() {
 
 case ${1:-} in
   plan) plan ;;
-  fetch) run_rack "$(planned top)" fetch ;;
+  fetch) fetch ;;
   check) check ;;
   *) echo "usage: check.sh plan | fetch | check" >&2; exit 2 ;;
 esac

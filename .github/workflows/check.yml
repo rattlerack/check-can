@@ -2,6 +2,7 @@
 name: check
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
   schedule:
@@ -12,13 +13,32 @@ jobs:
   can:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        for-registry: [true, false]
     steps:
       - uses: actions/checkout@v7
       - uses: ./
         with:
           folder: demo
+          for-registry: ${{ matrix.for-registry }}
       - name: The most memory that rack's scopes took, and the disk
         if: always()
         run: |
           cat "/sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/memory.peak" || true
           df -h /
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install rack
+        run: ./install.sh
+      - name: Install it again, which finds the sandbox allowed
+        run: |
+          sudo rm /etc/apparmor.d/check-can-bwrap
+          ./install.sh
+          test ! -e /etc/apparmor.d/check-can-bwrap
+      - name: A good archive, and a changed one
+        run: tests/archive.sh
