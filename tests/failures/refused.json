@@ -1,0 +1,21 @@
+{
+  "type": "result",
+  "ok": false,
+  "error": {
+    "code": "PROOF_FAILED",
+    "details": {
+      "exitCode": "1",
+      "failures": [
+        {
+          "message": "`specs.no_such_name`: module `Rattle.hexbite.specs` has no `no_such_name` that can be named from here",
+          "file": "src/lib.rt",
+          "line": 39,
+          "column": 24,
+          "text": "|\n39 |     ensures { result ≡ specs.no_such_name character }\n|                        ^^^^^^^^^^^^^^^^^^"
+        }
+      ],
+      "log": "/home/you/hexbite/.rack/reports/build.log"
+    },
+    "message": "a proof does not check: //:hexbite (RattleTheorem)"
+  }
+}

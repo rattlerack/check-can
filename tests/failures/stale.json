@@ -1,0 +1,11 @@
+{
+  "type": "result",
+  "ok": false,
+  "error": {
+    "code": "STALE_LOCK",
+    "details": {
+      "lock": "rack.lock"
+    },
+    "message": "rack.toml changed since rack.lock was written: run `rack lock`"
+  }
+}

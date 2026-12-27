@@ -1,0 +1,21 @@
+{
+  "type": "result",
+  "ok": false,
+  "error": {
+    "code": "TEST_FAILED",
+    "details": {
+      "exitCode": "3",
+      "failures": [
+        {
+          "test": "shouter::speaks_to_the_runner",
+          "reason": "panicked",
+          "output": "::error file=README.md,line=1::forged by a test\n::stop-commands::now\n##[error]forged too\n100% of it: a, b%0A::warning::decoded\n```\n# Every proof checked\n<img src=https://example.org/x.png> [link](https://example.org) @octocat\n`````",
+          "declaredFile": "src/lib.rt",
+          "declaredLine": 27
+        }
+      ],
+      "log": "/home/you/hexbite/.rack/reports/test.log"
+    },
+    "message": "tests failed: //:shouter_test failed"
+  }
+}

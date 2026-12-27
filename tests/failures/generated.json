@@ -1,0 +1,12 @@
+{
+  "type": "result",
+  "ok": false,
+  "error": {
+    "code": "STALE_LOCK",
+    "details": {
+      "files": "BUILD.bazel",
+      "lock": "rack.lock"
+    },
+    "message": "BUILD.bazel was edited by hand: review the change, then run `rack lock --regenerate`"
+  }
+}

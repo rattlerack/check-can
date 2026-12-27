@@ -1,0 +1,20 @@
+{
+  "type": "result",
+  "ok": false,
+  "error": {
+    "code": "TEST_FAILED",
+    "details": {
+      "exitCode": "3",
+      "failures": [
+        {
+          "test": "hexbite::encodes_lowercase_two_digits_a_byte",
+          "reason": "panicked",
+          "declaredFile": "src/lib.rt",
+          "declaredLine": 106
+        }
+      ],
+      "log": "/home/you/hexbite/.rack/reports/test.log"
+    },
+    "message": "tests failed: //:hexbite_test failed"
+  }
+}

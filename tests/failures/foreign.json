@@ -1,0 +1,13 @@
+{
+  "type": "result",
+  "ok": false,
+  "error": {
+    "code": "POLICY",
+    "details": {
+      "file": "src/lib.rt",
+      "line": "10",
+      "rule": "foreign-code"
+    },
+    "message": "src/lib.rt declares foreign code (extern) at line 10: a can holds no native FFI"
+  }
+}

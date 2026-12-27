@@ -1,0 +1,12 @@
+{
+  "type": "result",
+  "ok": false,
+  "error": {
+    "code": "POLICY",
+    "details": {
+      "file": "LICENSE",
+      "rule": "files"
+    },
+    "message": "the can has no LICENSE"
+  }
+}

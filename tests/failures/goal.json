@@ -1,0 +1,27 @@
+{
+  "type": "result",
+  "ok": false,
+  "error": {
+    "code": "PROOF_FAILED",
+    "details": {
+      "exitCode": "1",
+      "failures": [
+        {
+          "message": "`value` has goals that its tactic doesn't prove",
+          "file": "src/lib.rt",
+          "line": 38,
+          "column": 1,
+          "goals": [
+            {
+              "name": "returns",
+              "line": 49,
+              "text": "goal returns, line 49 : ⟦result ≡ specs.value character⟧ where character = args.character, result = after-if-character.value"
+            }
+          ]
+        }
+      ],
+      "log": "/home/you/hexbite/.rack/reports/build.log"
+    },
+    "message": "a proof does not check: //:hexbite (RattleTheorem)"
+  }
+}
