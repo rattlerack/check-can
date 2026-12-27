@@ -1,0 +1,10 @@
+schema = 1
+name = "hexbite"
+kind = "lib"
+version = "0.4.33"
+toolchain = "0.3.58"
+description = "Lowercase hexadecimal encoding and case-insensitive decoding of up to 65536 bytes, proved to round-trip"
+homepage = "https://github.com/jowharshamshiri/hexbite"
+license = "Apache-2.0"
+
+[dependencies]

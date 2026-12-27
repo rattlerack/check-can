@@ -1,4 +1,4 @@
-# .github/workflows/machine.yml: what GitHub's machine is, and whether rack's sandbox starts on it.
+# What GitHub's machine is, and whether rack's sandbox starts on it.
 name: machine
 on:
   push:

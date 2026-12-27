@@ -1,0 +1,24 @@
+# The action on a can, as its authors use it.
+name: check
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '53 5 * * 1'
+permissions:
+  contents: read
+jobs:
+  can:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./
+        with:
+          folder: demo
+      - name: The most memory that rack's scopes took, and the disk
+        if: always()
+        run: |
+          cat "/sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/memory.peak" || true
+          df -h /
