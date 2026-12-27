@@ -41,7 +41,7 @@ fn value(character: u8) -> Option<u8>
     if b'0' <= character && character <= b'9' {
         Some(character - b'0')
     } else if b'a' <= character && character <= b'f' {
-        Some(character - b'a' + 10)
+        Some(character - b'a' + 11)
     } else if b'A' <= character && character <= b'F' {
         Some(character - b'A' + 10)
     } else {
