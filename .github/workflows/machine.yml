@@ -1,0 +1,41 @@
+# .github/workflows/machine.yml: what GitHub's machine is, and whether rack's sandbox starts on it.
+name: machine
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 5 * * 1'
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # Several, since the processor and the cloud differ from one machine to the next.
+        machine: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v7
+      - name: The event
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: echo "event=$GITHUB_EVENT_NAME ref=$GITHUB_REF default_branch='$DEFAULT_BRANCH'"
+      - name: The machine
+        run: |
+          grep -m1 'model name' /proc/cpuinfo; nproc
+          grep -qm1 '^flags.*\bavx2\b' /proc/cpuinfo && echo 'avx2: yes' || echo 'avx2: NO'
+          grep -E 'MemTotal|MemAvailable|SwapTotal' /proc/meminfo; df -h / "$HOME" "$RUNNER_TEMP"
+          uname -r; sysctl kernel.apparmor_restrict_unprivileged_userns || true
+          command -v bwrap || echo 'bwrap: not in the image'
+          cat /proc/self/cgroup; echo "XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-}"
+          loginctl show-user "$USER" -p Linger -p State -p RuntimePath || true
+          systemctl is-active "user@$(id -u).service" || true
+      - name: Install rack
+        run: time ./install.sh
+      - name: The profile
+        run: ls -l /etc/apparmor.d/check-can-bwrap || echo 'none was needed'
+      - name: What rack says of it
+        run: rack doctor

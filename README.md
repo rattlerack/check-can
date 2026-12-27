@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
-      - uses: rattlerack/check-can@v0.0.0
+      - uses: rattlerack/check-can@v0.1.28
 ```
 
 `runs-on: ubuntu-24.04` is the one machine that is supported, in a public repository and in no container: GitHub's machines for private
